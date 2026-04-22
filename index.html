@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dos vidas, un mismo rostro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0c0d15;--surface:#13141f;--surface2:#1c1e2e;
+  --border:rgba(255,255,255,0.07);--accent:#e0406a;
+  --accent2:#7b52f5;--accent3:#00d4aa;
+  --text:#f0f0f8;--muted:rgba(240,240,248,0.45);
+}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--accent2);border-radius:4px;}
+
+/* SCREENS */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:block;}
+.app{max-width:430px;margin:0 auto;background:var(--bg);padding-bottom:80px;}
+
+/* AMBIENT */
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.ambient::before{content:'';position:absolute;top:-120px;left:-80px;width:340px;height:340px;background:radial-gradient(circle,rgba(123,82,245,0.18) 0%,transparent 70%);animation:drift 14s ease-in-out infinite alternate;}
+.ambient::after{content:'';position:absolute;bottom:60px;right:-60px;width:280px;height:280px;background:radial-gradient(circle,rgba(224,64,106,0.14) 0%,transparent 70%);animation:drift 10s ease-in-out infinite alternate-reverse;}
+@keyframes drift{from{transform:translate(0,0)scale(1);}to{transform:translate(30px,40px)scale(1.12);}}
+
+/* TOP NAV */
+.top-nav{display:flex;justify-content:space-between;align-items:center;padding:54px 20px 12px;position:sticky;top:0;z-index:50;background:linear-gradient(to bottom,var(--bg) 80%,transparent);backdrop-filter:blur(12px);}
+.logo{font-family:'Playfair Display',serif;font-size:17px;background:linear-gradient(90deg,#fff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.edit-btn{background:rgba(123,82,245,0.15);border:1px solid rgba(123,82,245,0.3);color:var(--accent2);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;padding:7px 14px;border-radius:20px;cursor:pointer;transition:background 0.2s;}
+.edit-btn:hover{background:rgba(123,82,245,0.28);}
+
+/* COVER */
+.cover-wrap{padding:0 20px;position:relative;z-index:5;}
+.cover-hero{width:100%;height:240px;border-radius:20px;overflow:hidden;position:relative;background:linear-gradient(135deg,#1a0a1e,#0a0d2e);box-shadow:0 24px 60px rgba(0,0,0,0.55),0 0 0 1px var(--border);background-size:cover;background-position:center 30%;}
+.cover-gradient-overlay{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 60%,rgba(224,64,106,0.35) 0%,transparent 55%),radial-gradient(ellipse at 75% 30%,rgba(123,82,245,0.3) 0%,transparent 55%);transition:opacity 0.3s;}
+.cover-dark-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.45);display:none;transition:background 0.2s;}
+.cover-inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 22px;}
+.cover-badge{position:absolute;top:16px;right:16px;background:rgba(224,64,106,0.9);color:white;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:4px 10px;border-radius:20px;}
+.cover-genre-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.genre-tag{font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.7);background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);padding:3px 9px;border-radius:20px;backdrop-filter:blur(4px);}
+.cover-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;line-height:1.15;text-shadow:0 2px 20px rgba(0,0,0,0.6);margin-bottom:6px;}
+.cover-author{font-size:13px;color:rgba(255,255,255,0.65);font-weight:500;}
+.cover-author span{color:var(--accent3);font-weight:600;}
+
+/* STATS */
+.stats-row{display:flex;justify-content:space-around;padding:16px 20px 10px;position:relative;z-index:5;}
+.stat{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.stat-val{font-size:17px;font-weight:700;background:linear-gradient(135deg,var(--text),rgba(255,255,255,0.6));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-lbl{font-size:11px;color:var(--muted);letter-spacing:0.04em;text-transform:uppercase;}
+.stat-div{width:1px;background:var(--border);align-self:stretch;}
+
+/* ACTIONS */
+.actions{display:flex;gap:10px;padding:4px 20px 16px;position:relative;z-index:5;}
+.btn-primary{flex:1;padding:13px;border-radius:14px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;box-shadow:0 8px 24px rgba(224,64,106,0.35);transition:transform 0.15s;}
+.btn-primary:active{transform:scale(0.97);}
+.btn-sec{flex:0 0 48px;padding:13px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;}
+
+/* PROGRESS */
+.prog-wrap{padding:12px 20px 8px;position:relative;z-index:5;}
+.prog-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:500;}
+.prog-bar{height:5px;background:var(--surface2);border-radius:10px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:10px;transition:width 0.6s ease;}
+
+/* SECTIONS */
+.divider{height:1px;background:var(--border);margin:0 20px;}
+.sec-header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 10px;position:relative;z-index:5;}
+.sec-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:600;}
+.sec-action{font-size:12px;color:var(--accent2);font-weight:600;cursor:pointer;}
+.synopsis{padding:0 20px 6px;position:relative;z-index:5;}
+.synopsis p{font-size:14px;line-height:1.75;color:rgba(240,240,248,0.75);}
+
+/* CHAPTERS */
+.chapters-list{padding:0 20px;display:flex;flex-direction:column;gap:8px;position:relative;z-index:5;}
+.ch-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:background 0.2s,transform 0.15s,border-color 0.2s;}
+.ch-card:hover{transform:translateX(3px);border-color:rgba(123,82,245,0.3);background:rgba(123,82,245,0.05);}
+.ch-card.first{border-color:rgba(224,64,106,0.4);background:rgba(224,64,106,0.07);}
+.ch-emoji{width:42px;height:42px;border-radius:12px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.ch-card.first .ch-emoji{background:linear-gradient(135deg,var(--accent),var(--accent2));}
+.ch-info{flex:1;min-width:0;}
+.ch-num{font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;}
+.ch-title{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ch-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+.ch-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;}
+.badge{font-size:9px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;padding:2px 7px;border-radius:8px;background:var(--surface2);color:var(--muted);}
+.badge.new{background:rgba(0,212,170,0.15);color:var(--accent3);}
+.badge.reading{background:rgba(224,64,106,0.15);color:var(--accent);}
+.badge.empty{background:rgba(255,255,255,0.06);color:var(--muted);}
+
+/* COMMENTS */
+.comments-list{padding:0 20px;display:flex;flex-direction:column;gap:10px;position:relative;z-index:5;}
+.cmt-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;}
+.cmt-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.cmt-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;color:white;}
+.cmt-name{font-size:13px;font-weight:700;}
+.cmt-time{font-size:11px;color:var(--muted);}
+.cmt-text{font-size:13.5px;line-height:1.6;color:rgba(240,240,248,0.82);}
+.cmt-actions{display:flex;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.cmt-action{font-size:12px;color:var(--muted);cursor:pointer;font-weight:500;transition:color 0.15s;}
+.cmt-action:hover,.cmt-action.liked{color:var(--accent);}
+.cmt-input-wrap{padding:12px 20px;display:flex;gap:10px;align-items:center;position:relative;z-index:5;}
+.cmt-me{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
+.cmt-field{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:10px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color 0.2s;}
+.cmt-field::placeholder{color:var(--muted);}
+.cmt-field:focus{border-color:rgba(123,82,245,0.5);}
+
+/* NAVBAR */
+.navbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:430px;max-width:100%;display:flex;justify-content:space-around;align-items:center;padding:10px 0 20px;background:rgba(13,14,21,0.92);border-top:1px solid var(--border);backdrop-filter:blur(20px);z-index:100;}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 14px;border-radius:12px;}
+.nav-icon{font-size:20px;line-height:1;}
+.nav-label{font-size:10px;color:var(--muted);font-weight:500;}
+.nav-item.active .nav-label{color:var(--accent);}
+
+/* ── READER ── */
+#screen-reader{background:var(--bg);}
+.reader-app{max-width:430px;margin:0 auto;min-height:100vh;padding-bottom:100px;}
+.reader-topbar{display:flex;justify-content:space-between;align-items:center;padding:54px 20px 16px;position:sticky;top:0;z-index:50;background:linear-gradient(to bottom,var(--bg) 75%,transparent);backdrop-filter:blur(12px);}
+.back-btn{font-size:22px;cursor:pointer;color:var(--muted);background:var(--surface);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);}
+.reader-ch-info{text-align:center;flex:1;}
+.reader-ch-label{font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);}
+.reader-ch-name{font-size:14px;font-weight:600;margin-top:2px;}
+.reader-prog{height:3px;background:var(--surface2);margin:0 20px 20px;border-radius:10px;overflow:hidden;}
+.reader-prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:10px;transition:width 0.3s;}
+.reader-content{padding:0 24px;}
+.reader-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;line-height:1.2;margin-bottom:20px;}
+.reader-body{font-size:16px;line-height:1.9;color:rgba(240,240,248,0.85);white-space:pre-wrap;}
+.reader-body.empty{color:var(--muted);font-style:italic;font-size:15px;}
+.reader-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:430px;max-width:100%;display:flex;gap:10px;padding:14px 20px 28px;background:rgba(13,14,21,0.95);border-top:1px solid var(--border);backdrop-filter:blur(20px);z-index:100;}
+.rnav-btn{flex:1;padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
+.rnav-btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:white;}
+.rnav-btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+/* ── ADMIN OVERLAY ── */
+.admin-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:300;backdrop-filter:blur(6px);}
+.admin-overlay.open{display:flex;align-items:flex-end;justify-content:center;animation:fadeIn 0.2s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.admin-panel{width:430px;max-width:100%;max-height:93vh;background:#0f1020;border-radius:28px 28px 0 0;border:1px solid rgba(123,82,245,0.25);border-bottom:none;overflow:hidden;display:flex;flex-direction:column;animation:slideUp 0.35s cubic-bezier(0.34,1.3,0.64,1);}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.admin-handle{width:40px;height:4px;background:rgba(255,255,255,0.2);border-radius:2px;margin:14px auto 0;}
+.admin-head{display:flex;justify-content:space-between;align-items:center;padding:12px 20px 16px;border-bottom:1px solid var(--border);}
+.admin-head-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;}
+.admin-close{font-size:20px;cursor:pointer;color:var(--muted);background:var(--surface);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:none;flex-shrink:0;}
+
+/* ADMIN TABS — 4 tabs, slightly smaller text */
+.admin-tabs{display:flex;gap:5px;padding:12px 14px 0;overflow-x:auto;scrollbar-width:none;}
+.admin-tabs::-webkit-scrollbar{display:none;}
+.a-tab{flex-shrink:0;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.a-tab.active{background:var(--accent2);color:white;border-color:var(--accent2);}
+
+.admin-body{overflow-y:auto;padding:16px 20px 30px;flex:1;}
+.admin-body::-webkit-scrollbar{width:3px;}
+.admin-body::-webkit-scrollbar-thumb{background:var(--accent2);border-radius:2px;}
+
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+/* FORM */
+.fg{margin-bottom:14px;}
+.fl{font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block;}
+.fi,.ft,.fsel{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;}
+.fi:focus,.ft:focus,.fsel:focus{border-color:rgba(123,82,245,0.5);}
+.ft{resize:vertical;min-height:80px;line-height:1.6;}
+.ft.big{min-height:220px;font-size:14px;line-height:1.8;}
+.fsel option{background:#1c1e2e;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+.emoji-row{display:flex;flex-wrap:wrap;gap:8px;}
+.emoji-opt{width:40px;height:40px;border-radius:10px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;transition:all 0.15s;}
+.emoji-opt:hover,.emoji-opt.sel{background:rgba(123,82,245,0.2);border-color:var(--accent2);transform:scale(1.1);}
+
+.save-btn{width:100%;padding:13px;border-radius:14px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;box-shadow:0 8px 24px rgba(224,64,106,0.3);margin-top:6px;}
+.del-btn{width:100%;padding:11px;border-radius:14px;border:1px solid rgba(224,64,106,0.3);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;background:rgba(224,64,106,0.08);color:var(--accent);margin-top:8px;}
+
+.aci{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color 0.2s;}
+.aci:hover{border-color:rgba(123,82,245,0.3);}
+.aci.editing{border-color:var(--accent2);background:rgba(123,82,245,0.07);}
+.aci-em{font-size:22px;flex-shrink:0;}
+.aci-info{flex:1;min-width:0;}
+.aci-title{font-size:13px;font-weight:600;}
+.aci-meta{font-size:11px;color:var(--muted);}
+.aci-btns{display:flex;gap:6px;}
+.aci-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;transition:background 0.15s;}
+.aci-btn:hover{background:rgba(123,82,245,0.2);}
+.aci-btn.del:hover{background:rgba(224,64,106,0.2);}
+.add-ch-btn{width:100%;padding:12px;border-radius:14px;border:2px dashed rgba(123,82,245,0.3);background:transparent;color:var(--accent2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;margin-top:4px;}
+.add-ch-btn:hover{background:rgba(123,82,245,0.08);border-color:var(--accent2);}
+.sep{height:1px;background:var(--border);margin:16px 0;}
+.info-box{background:rgba(123,82,245,0.1);border:1px solid rgba(123,82,245,0.25);border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.6;color:rgba(240,240,248,0.75);margin-bottom:16px;}
+.info-box strong{color:var(--accent2);}
+
+/* ── COVER PHOTO EDITOR ── */
+.upload-zone{border:2px dashed rgba(123,82,245,0.35);border-radius:18px;padding:28px 20px;text-align:center;cursor:pointer;transition:all 0.2s;background:rgba(123,82,245,0.05);position:relative;overflow:hidden;}
+.upload-zone:hover{border-color:var(--accent2);background:rgba(123,82,245,0.1);}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-icon-big{font-size:40px;margin-bottom:10px;}
+.upload-title{font-size:14px;font-weight:700;margin-bottom:4px;}
+.upload-sub{font-size:12px;color:var(--muted);}
+
+.preview-box{position:relative;border-radius:16px;overflow:hidden;margin-bottom:14px;}
+.preview-img{width:100%;height:160px;object-fit:cover;display:block;}
+.preview-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.4);pointer-events:none;transition:background 0.2s;}
+.preview-label{position:absolute;bottom:10px;left:12px;font-size:11px;font-weight:700;color:rgba(255,255,255,0.7);letter-spacing:0.05em;text-transform:uppercase;}
+.remove-photo-btn{width:100%;padding:10px;border-radius:12px;border:1px solid rgba(224,64,106,0.3);background:rgba(224,64,106,0.07);color:var(--accent);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;margin-top:10px;}
+
+.slider-row{display:flex;align-items:center;gap:10px;}
+.slider-row input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:4px;background:var(--surface2);outline:none;}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent2);cursor:pointer;}
+.slider-val{font-size:12px;font-weight:700;color:var(--accent2);min-width:34px;text-align:right;}
+
+.pos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.pos-btn{padding:8px 4px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;text-align:center;transition:all 0.15s;}
+.pos-btn:hover,.pos-btn.sel{background:rgba(123,82,245,0.2);border-color:var(--accent2);color:var(--text);}
+
+/* TOAST */
+.toasts{position:fixed;right:14px;bottom:90px;display:flex;flex-direction:column;gap:8px;z-index:400;}
+.toast{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 14px;font-size:12.5px;font-weight:500;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.4);max-width:210px;opacity:0;transform:translateX(20px);animation:tIn 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards,tOut 0.4s ease-out 4s forwards;}
+@keyframes tIn{to{opacity:1;transform:translateX(0);}}
+@keyframes tOut{to{opacity:0;transform:translateX(20px);}}
+.spacer{height:20px;}
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+
+<!-- ════════════ HOME ════════════ -->
+<div id="screen-home" class="screen active">
+<div class="app">
+
+  <div class="top-nav">
+    <span style="font-size:22px;color:var(--muted)">←</span>
+    <span class="logo">ReadNow</span>
+    <button class="edit-btn" onclick="openAdmin()">✏️ Editar</button>
+  </div>
+
+  <div class="cover-wrap">
+    <div class="cover-hero" id="coverHero">
+      <div class="cover-gradient-overlay" id="coverGradient"></div>
+      <div class="cover-dark-overlay" id="coverDark"></div>
+      <div class="cover-inner">
+        <div class="cover-badge" id="coverBadge">📈 Trending</div>
+        <div class="cover-genre-tags" id="genreTags"></div>
+        <div class="cover-title" id="bookTitle">Dos vidas,<br>un mismo rostro</div>
+        <div class="cover-author">por <span id="bookAuthor">@valentina.escribe</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><span class="stat-val" id="statReads">2.4M</span><span class="stat-lbl">Lecturas</span></div>
+    <div class="stat-div"></div>
+    <div class="stat"><span class="stat-val" id="statLikes">98K</span><span class="stat-lbl">Likes</span></div>
+    <div class="stat-div"></div>
+    <div class="stat"><span class="stat-val" id="statRating">4.9 ★</span><span class="stat-lbl">Rating</span></div>
+    <div class="stat-div"></div>
+    <div class="stat"><span class="stat-val" id="statChaps">5</span><span class="stat-lbl">Caps.</span></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-primary" onclick="openChapter(0)">▶ Leer ahora</button>
+    <button class="btn-sec">🔖</button>
+    <button class="btn-sec">⤴️</button>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-label"><span>Tu progreso</span><span id="progLabel">Cap. 1 de 5 · 20%</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:20%"></div></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="sec-header"><span class="sec-title">Sinopsis</span></div>
+  <div class="synopsis"><p id="synopsisText">Valentina tiene dos vidas: la que muestra en redes sociales —perfecta, envidiable, brillante— y la que nadie ve. Entre filtros y likes, perderá de vista quién es realmente.</p></div>
+
+  <div class="divider" style="margin-top:16px"></div>
+  <div class="sec-header">
+    <span class="sec-title">Capítulos</span>
+    <span class="sec-action" id="chapterCount">5 capítulos</span>
+  </div>
+  <div class="chapters-list" id="chaptersList"></div>
+
+  <div class="divider" style="margin-top:20px"></div>
+  <div class="sec-header"><span class="sec-title">Comentarios</span><span class="sec-action">3.4K</span></div>
+  <div class="cmt-input-wrap">
+    <div class="cmt-me">Tú</div>
+    <input class="cmt-field" placeholder="Escribe un comentario…"/>
+  </div>
+  <div class="comments-list">
+    <div class="cmt-card">
+      <div class="cmt-head">
+        <div class="cmt-av" style="background:linear-gradient(135deg,#ff4d6d,#ff9a3c)">S</div>
+        <div><div class="cmt-name">@sofia_lee</div><div class="cmt-time">hace 2 horas</div></div>
+      </div>
+      <div class="cmt-text">Esto me dejó sin palabras. Valentina es TAN real 🥺</div>
+      <div class="cmt-actions">
+        <span class="cmt-action liked" onclick="this.classList.toggle('liked')">❤️ 847</span>
+        <span class="cmt-action">💬 Responder</span>
+      </div>
+    </div>
+    <div class="cmt-card">
+      <div class="cmt-head">
+        <div class="cmt-av" style="background:linear-gradient(135deg,#7b52f5,#00d4aa)">M</div>
+        <div><div class="cmt-name">@mia.reads</div><div class="cmt-time">hace 5 horas</div></div>
+      </div>
+      <div class="cmt-text">El capítulo 4 me rompió el corazón 📖✨</div>
+      <div class="cmt-actions">
+        <span class="cmt-action" onclick="this.classList.toggle('liked')">🤍 412</span>
+        <span class="cmt-action">💬 Responder</span>
+      </div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<div class="navbar">
+  <div class="nav-item active"><span class="nav-icon">🏠</span><span class="nav-label">Inicio</span></div>
+  <div class="nav-item"><span class="nav-icon">🔍</span><span class="nav-label">Explorar</span></div>
+  <div class="nav-item"><span class="nav-icon">📖</span><span class="nav-label">Biblioteca</span></div>
+  <div class="nav-item"><span class="nav-icon">💬</span><span class="nav-label">Mensajes</span></div>
+  <div class="nav-item"><span class="nav-icon">👤</span><span class="nav-label">Perfil</span></div>
+</div>
+</div>
+
+<!-- ════════════ READER ════════════ -->
+<div id="screen-reader" class="screen">
+<div class="reader-app">
+  <div class="reader-topbar">
+    <div class="back-btn" onclick="goHome()">←</div>
+    <div class="reader-ch-info">
+      <div class="reader-ch-label" id="readerLabel">Capítulo 1</div>
+      <div class="reader-ch-name" id="readerChName">—</div>
+    </div>
+    <div style="width:36px"></div>
+  </div>
+  <div class="reader-prog"><div class="reader-prog-fill" id="readerProgFill"></div></div>
+  <div class="reader-content">
+    <div class="reader-title" id="readerTitle"></div>
+    <div class="reader-body" id="readerBody"></div>
+  </div>
+</div>
+<div class="reader-nav">
+  <button class="rnav-btn" id="btnPrev" onclick="prevChapter()">← Anterior</button>
+  <button class="rnav-btn pri" id="btnNext" onclick="nextChapter()">Siguiente →</button>
+</div>
+</div>
+
+<!-- ════════════ ADMIN PANEL ════════════ -->
+<div class="admin-overlay" id="adminOverlay" onclick="overlayClick(event)">
+  <div class="admin-panel">
+    <div class="admin-handle"></div>
+    <div class="admin-head">
+      <span class="admin-head-title">✏️ Panel de edición</span>
+      <button class="admin-close" onclick="closeAdmin()">✕</button>
+    </div>
+
+    <!-- 4 TABS -->
+    <div class="admin-tabs">
+      <button class="a-tab active" id="tab-btn-libro"    onclick="switchTab('libro',this)">📚 Libro</button>
+      <button class="a-tab"        id="tab-btn-portada"  onclick="switchTab('portada',this)">🖼️ Portada</button>
+      <button class="a-tab"        id="tab-btn-caps"     onclick="switchTab('caps',this)">📖 Capítulos</button>
+      <button class="a-tab"        id="tab-btn-stats"    onclick="switchTab('stats',this)">📊 Stats</button>
+    </div>
+
+    <div class="admin-body">
+
+      <!-- ── TAB LIBRO ── -->
+      <div class="tab-pane active" id="pane-libro">
+        <div class="info-box">Editá la información principal. Los cambios se ven <strong>al instante</strong>.</div>
+        <div class="fg"><label class="fl">Título</label><input class="fi" id="iTitle" value="Dos vidas, un mismo rostro" oninput="liveUpdate()"/></div>
+        <div class="fg"><label class="fl">Autor / usuario</label><input class="fi" id="iAuthor" value="@valentina.escribe" oninput="liveUpdate()"/></div>
+        <div class="fg"><label class="fl">Sinopsis</label><textarea class="ft" id="iSynopsis" oninput="liveUpdate()">Valentina tiene dos vidas: la que muestra en redes sociales —perfecta, envidiable, brillante— y la que nadie ve. Entre filtros y likes, perderá de vista quién es realmente.</textarea></div>
+        <div class="fg"><label class="fl">Badge del cover</label><input class="fi" id="iBadge" value="📈 Trending" oninput="liveUpdate()"/></div>
+        <div class="fg"><label class="fl">Géneros (separados por coma)</label><input class="fi" id="iGenres" value="Drama, Realista, Redes sociales" oninput="liveUpdate()"/></div>
+      </div>
+
+      <!-- ── TAB PORTADA ── -->
+      <div class="tab-pane" id="pane-portada">
+        <div class="info-box">Subí una foto desde tu dispositivo. Se aplica <strong>al instante</strong> como fondo de la portada.</div>
+
+        <!-- zona upload (visible sin foto) -->
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" accept="image/*" onchange="handlePhotoUpload(event)"/>
+          <div class="upload-icon-big">🖼️</div>
+          <div class="upload-title">Tocá para subir una foto</div>
+          <div class="upload-sub">JPG · PNG · WEBP — se ajusta automáticamente</div>
+        </div>
+
+        <!-- preview + controles (visible con foto) -->
+        <div id="photoControls" style="display:none;">
+          <div class="fg">
+            <label class="fl">Vista previa</label>
+            <div class="preview-box">
+              <img id="previewImg" class="preview-img" src="" alt="portada"/>
+              <div class="preview-overlay" id="previewOverlay"></div>
+              <div class="preview-label">Portada</div>
+            </div>
+            <button class="remove-photo-btn" onclick="removePhoto()">🗑️ Quitar foto · volver al gradiente</button>
+          </div>
+
+          <div class="fg">
+            <label class="fl">Cambiar foto</label>
+            <div class="upload-zone" style="padding:14px 16px;">
+              <input type="file" accept="image/*" onchange="handlePhotoUpload(event)"/>
+              <div style="font-size:13px;font-weight:600;color:var(--accent2)">📁 Elegir otra foto</div>
+            </div>
+          </div>
+
+          <div class="fg">
+            <label class="fl">Oscuridad del overlay</label>
+            <div class="slider-row">
+              <span>☀️</span>
+              <input type="range" id="sliderDark" min="0" max="85" value="45" oninput="updateOverlay()"/>
+              <span>🌑</span>
+              <span class="slider-val" id="darkVal">45%</span>
+            </div>
+          </div>
+
+          <div class="fg">
+            <label class="fl">Posición vertical de la foto</label>
+            <div class="pos-grid" id="posGrid">
+              <div class="pos-btn" onclick="setPos('top',this)">⬆️ Arriba</div>
+              <div class="pos-btn sel" onclick="setPos('30%',this)">Centro-alto</div>
+              <div class="pos-btn" onclick="setPos('center',this)">Centro</div>
+              <div class="pos-btn" onclick="setPos('60%',this)">Centro-bajo</div>
+              <div class="pos-btn" onclick="setPos('bottom',this)">⬇️ Abajo</div>
+              <div class="pos-btn" onclick="setPos('15%',this)">🔍 Zoom</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TAB CAPÍTULOS ── -->
+      <div class="tab-pane" id="pane-caps">
+        <div class="info-box">Tocá <strong>✏️</strong> para editar un capítulo. Pegá el texto completo en el campo de contenido.</div>
+        <div id="aciList"></div>
+        <button class="add-ch-btn" onclick="addChapter()">+ Agregar capítulo</button>
+
+        <div id="chEditor" style="display:none;margin-top:16px;">
+          <div class="sep"></div>
+          <div id="editorHeading" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent2);margin-bottom:12px;">Editando capítulo</div>
+          <div class="fg"><label class="fl">Título</label><input class="fi" id="chTitle" placeholder="Ej: La vida perfecta"/></div>
+          <div class="fg">
+            <label class="fl">Ícono</label>
+            <div class="emoji-row" id="emojiPicker">
+              <div class="emoji-opt" onclick="pickEmoji(this,'📱')">📱</div>
+              <div class="emoji-opt" onclick="pickEmoji(this,'💬')">💬</div>
+              <div class="emoji-opt" onclick="pickEmoji(this,'❤️')">❤️</div>
+              <div class="emoji-opt" onclick="pickEmoji(this,'⚡')">⚡</div>
+              <div class="emoji-opt" onclick="pickEmoji(this,'🧠')">🧠</div>
+              <div class="emoji-opt" onclick="pickEmoji(this,'🌙')">🌙</div>
+              <div class="emoji-opt" onclick="pickEmoji(this,'🔥')">🔥</div>
+              <div class="emoji-opt" onclick="pickEmoji(this,'💀')">💀</div>
+              <div class="emoji-opt" onclick="pickEmoji(this,'🌊')">🌊</div>
+              <div class="emoji-opt" onclick="pickEmoji(this,'✨')">✨</div>
+              <div class="emoji-opt" onclick="pickEmoji(this,'💔')">💔</div>
+              <div class="emoji-opt" onclick="pickEmoji(this,'👁️')">👁️</div>
+            </div>
+          </div>
+          <div class="frow">
+            <div class="fg"><label class="fl">Tiempo de lectura</label><input class="fi" id="chTime" placeholder="8 min"/></div>
+            <div class="fg"><label class="fl">Estado</label>
+              <select class="fsel" id="chStatus">
+                <option value="">Normal</option>
+                <option value="new">Nuevo</option>
+                <option value="reading">Leyendo</option>
+              </select>
+            </div>
+          </div>
+          <div class="fg">
+            <label class="fl">✍️ Contenido del capítulo</label>
+            <textarea class="ft big" id="chContent" placeholder="Pegá o escribí aquí el texto completo del capítulo…"></textarea>
+          </div>
+          <button class="save-btn" onclick="saveChapter()">💾 Guardar capítulo</button>
+          <button class="del-btn" onclick="deleteChapter()">🗑️ Eliminar capítulo</button>
+        </div>
+      </div>
+
+      <!-- ── TAB STATS ── -->
+      <div class="tab-pane" id="pane-stats">
+        <div class="info-box">Cambiá los números que aparecen en la página.</div>
+        <div class="frow">
+          <div class="fg"><label class="fl">Lecturas</label><input class="fi" id="iReads" value="2.4M" oninput="liveUpdate()"/></div>
+          <div class="fg"><label class="fl">Likes</label><input class="fi" id="iLikes" value="98K" oninput="liveUpdate()"/></div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label class="fl">Rating</label><input class="fi" id="iRating" value="4.9 ★" oninput="liveUpdate()"/></div>
+          <div class="fg"><label class="fl">% Progreso</label><input class="fi" type="number" id="iProgress" value="20" min="0" max="100" oninput="liveUpdate()"/></div>
+        </div>
+      </div>
+
+    </div><!-- /admin-body -->
+  </div><!-- /admin-panel -->
+</div><!-- /admin-overlay -->
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+// ── STATE ──
+let chapters = [
+  {id:1,emoji:'📱',title:'La vida perfecta', time:'8 min', reads:'4.2K',status:'reading',content:''},
+  {id:2,emoji:'💬',title:'Detrás del filtro',time:'11 min',reads:'3.8K',status:'',       content:''},
+  {id:3,emoji:'❤️',title:'Likes que duelen', time:'9 min', reads:'3.1K',status:'',       content:''},
+  {id:4,emoji:'⚡',title:'El crash',          time:'12 min',reads:'2.7K',status:'new',    content:''},
+  {id:5,emoji:'🧠',title:'La chica real',     time:'14 min',reads:'1.9K',status:'new',    content:''},
+];
+let editId=null, pickedEmoji='📱', curChIdx=0;
+let photoData=null, photoPos='30%';
+
+// ── RENDER CHAPTERS (home) ──
+function renderChapters(){
+  const L=document.getElementById('chaptersList');
+  L.innerHTML='';
+  chapters.forEach((ch,i)=>{
+    const hasText=ch.content&&ch.content.trim();
+    let bHtml=hasText
+      ? (ch.status?`<span class="badge ${ch.status}">${ch.status==='new'?'Nuevo':'Leyendo'}</span>`:'<span class="badge"></span>')
+      : '<span class="badge empty">Sin texto</span>';
+    L.innerHTML+=`
+    <div class="ch-card ${i===0?'first':''}" onclick="openChapter(${i})">
+      <div class="ch-emoji">${ch.emoji}</div>
+      <div class="ch-info">
+        <div class="ch-num">Capítulo ${i+1}</div>
+        <div class="ch-title">${ch.title}</div>
+        <div class="ch-meta">${ch.reads} · ${ch.time}${hasText?' · ✅':' · ⚠️ Vacío'}</div>
+      </div>
+      <div class="ch-right">${bHtml}<span style="color:var(--muted);font-size:14px">›</span></div>
+    </div>`;
+  });
+  document.getElementById('statChaps').textContent=chapters.length;
+  document.getElementById('chapterCount').textContent=chapters.length+' capítulo'+(chapters.length!==1?'s':'');
+  const p=chapters.length?Math.round(100/chapters.length):0;
+  document.getElementById('progLabel').textContent=`Cap. 1 de ${chapters.length} · ${p}%`;
+  document.getElementById('progFill').style.width=p+'%';
+}
+
+// ── RENDER CHAPTERS (admin) ──
+function renderAdminChapters(){
+  const L=document.getElementById('aciList');
+  L.innerHTML='';
+  chapters.forEach((ch,i)=>{
+    const hasText=ch.content&&ch.content.trim();
+    L.innerHTML+=`
+    <div class="aci ${editId===ch.id?'editing':''}">
+      <span class="aci-em">${ch.emoji}</span>
+      <div class="aci-info">
+        <div class="aci-title">Cap. ${i+1} — ${ch.title}</div>
+        <div class="aci-meta">${ch.time} · ${hasText?'✅ Con texto':'⚠️ Sin texto'}</div>
+      </div>
+      <div class="aci-btns">
+        <div class="aci-btn" onclick="editChapter(${ch.id})">✏️</div>
+        <div class="aci-btn del" onclick="delChapterById(${ch.id})">🗑️</div>
+      </div>
+    </div>`;
+  });
+}
+
+// ── CHAPTER EDITING ──
+function editChapter(id){
+  editId=id;
+  const ch=chapters.find(c=>c.id===id);
+  const idx=chapters.indexOf(ch);
+  document.getElementById('editorHeading').textContent=`Editando Capítulo ${idx+1}`;
+  document.getElementById('chTitle').value=ch.title;
+  document.getElementById('chTime').value=ch.time;
+  document.getElementById('chStatus').value=ch.status;
+  document.getElementById('chContent').value=ch.content||'';
+  pickedEmoji=ch.emoji;
+  document.querySelectorAll('.emoji-opt').forEach(e=>e.classList.toggle('sel',e.textContent.trim()===ch.emoji));
+  document.getElementById('chEditor').style.display='block';
+  document.getElementById('chEditor').scrollIntoView({behavior:'smooth',block:'nearest'});
+  renderAdminChapters();
+}
+function pickEmoji(el,emoji){
+  pickedEmoji=emoji;
+  document.querySelectorAll('.emoji-opt').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function saveChapter(){
+  if(!editId)return;
+  const ch=chapters.find(c=>c.id===editId);
+  ch.emoji=pickedEmoji;
+  ch.title=document.getElementById('chTitle').value||ch.title;
+  ch.time=document.getElementById('chTime').value||ch.time;
+  ch.status=document.getElementById('chStatus').value;
+  ch.content=document.getElementById('chContent').value;
+  renderChapters();renderAdminChapters();
+  document.getElementById('chEditor').style.display='none';
+  editId=null;toast('✅ Capítulo guardado');
+}
+function deleteChapter(){if(editId)delChapterById(editId);}
+function delChapterById(id){
+  if(chapters.length<=1){toast('⚠️ Debe haber al menos 1 capítulo');return;}
+  chapters=chapters.filter(c=>c.id!==id);
+  if(editId===id){editId=null;document.getElementById('chEditor').style.display='none';}
+  renderChapters();renderAdminChapters();toast('🗑️ Capítulo eliminado');
+}
+function addChapter(){
+  const id=Date.now();
+  chapters.push({id,emoji:'✨',title:'Nuevo capítulo',time:'10 min',reads:'0',status:'new',content:''});
+  renderChapters();renderAdminChapters();editChapter(id);toast('➕ Capítulo agregado');
+}
+
+// ── COVER PHOTO ──
+function handlePhotoUpload(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{photoData=ev.target.result;applyPhoto();toast('🖼️ Foto cargada');};
+  r.readAsDataURL(f);e.target.value='';
+}
+function applyPhoto(){
+  if(!photoData)return;
+  const hero=document.getElementById('coverHero');
+  hero.style.backgroundImage=`url(${photoData})`;
+  hero.style.backgroundSize='cover';
+  hero.style.backgroundPosition=`center ${photoPos}`;
+  // hide gradient, show dark overlay
+  document.getElementById('coverGradient').style.opacity='0';
+  const dark=document.getElementById('sliderDark').value;
+  const ov=document.getElementById('coverDark');
+  ov.style.display='block';
+  ov.style.background=`rgba(0,0,0,${dark/100})`;
+  // preview
+  document.getElementById('previewImg').src=photoData;
+  document.getElementById('previewOverlay').style.background=`rgba(0,0,0,${dark/100})`;
+  // swap UI
+  document.getElementById('uploadZone').style.display='none';
+  document.getElementById('photoControls').style.display='block';
+}
+function removePhoto(){
+  photoData=null;
+  document.getElementById('coverHero').style.backgroundImage='';
+  document.getElementById('coverGradient').style.opacity='1';
+  document.getElementById('coverDark').style.display='none';
+  document.getElementById('uploadZone').style.display='block';
+  document.getElementById('photoControls').style.display='none';
+  toast('🗑️ Foto eliminada');
+}
+function updateOverlay(){
+  const v=document.getElementById('sliderDark').value;
+  document.getElementById('darkVal').textContent=v+'%';
+  const a=v/100;
+  document.getElementById('coverDark').style.background=`rgba(0,0,0,${a})`;
+  document.getElementById('previewOverlay').style.background=`rgba(0,0,0,${a})`;
+}
+function setPos(pos,el){
+  photoPos=pos;
+  document.querySelectorAll('.pos-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  if(photoData)document.getElementById('coverHero').style.backgroundPosition=`center ${pos}`;
+}
+
+// ── READER ──
+function openChapter(idx){
+  curChIdx=idx;const ch=chapters[idx];
+  document.getElementById('readerLabel').textContent=`Capítulo ${idx+1} de ${chapters.length}`;
+  document.getElementById('readerChName').textContent=ch.title;
+  document.getElementById('readerTitle').textContent=ch.title;
+  const b=document.getElementById('readerBody');
+  if(ch.content&&ch.content.trim()){b.textContent=ch.content;b.classList.remove('empty');}
+  else{b.textContent='Este capítulo todavía no tiene contenido.\n\nAndá al panel ✏️ Editar → Capítulos → seleccioná este capítulo → pegá el texto → Guardar.';b.classList.add('empty');}
+  const p=Math.round(((idx+1)/chapters.length)*100);
+  document.getElementById('readerProgFill').style.width=p+'%';
+  document.getElementById('btnPrev').disabled=idx===0;
+  document.getElementById('btnNext').disabled=idx===chapters.length-1;
+  showScreen('reader');window.scrollTo(0,0);
+}
+function prevChapter(){if(curChIdx>0)openChapter(curChIdx-1);}
+function nextChapter(){if(curChIdx<chapters.length-1)openChapter(curChIdx+1);}
+function goHome(){showScreen('home');}
+function showScreen(n){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+n).classList.add('active');}
+
+// ── LIVE UPDATE ──
+function liveUpdate(){
+  document.getElementById('bookTitle').innerHTML=document.getElementById('iTitle').value.replace(',',',<br>');
+  document.getElementById('bookAuthor').textContent=document.getElementById('iAuthor').value;
+  document.getElementById('synopsisText').textContent=document.getElementById('iSynopsis').value;
+  document.getElementById('coverBadge').textContent=document.getElementById('iBadge').value;
+  document.getElementById('statReads').textContent=document.getElementById('iReads').value;
+  document.getElementById('statLikes').textContent=document.getElementById('iLikes').value;
+  document.getElementById('statRating').textContent=document.getElementById('iRating').value;
+  document.getElementById('progFill').style.width=(parseInt(document.getElementById('iProgress').value)||0)+'%';
+  const gs=document.getElementById('iGenres').value.split(',').map(g=>g.trim()).filter(Boolean);
+  document.getElementById('genreTags').innerHTML=gs.map(g=>`<span class="genre-tag">${g}</span>`).join('');
+}
+
+// ── ADMIN ──
+function openAdmin(){document.getElementById('adminOverlay').classList.add('open');renderAdminChapters();}
+function closeAdmin(){
+  document.getElementById('adminOverlay').classList.remove('open');
+  document.getElementById('chEditor').style.display='none';editId=null;
+}
+function overlayClick(e){if(e.target===document.getElementById('adminOverlay'))closeAdmin();}
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.a-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pane-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name!=='caps'){document.getElementById('chEditor').style.display='none';editId=null;}
+}
+
+// ── TOAST ──
+function toast(msg){
+  const el=document.createElement('div');
+  el.className='toast';el.innerHTML=`<span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>el.remove(),4800);
+}
+
+// ── AUTO TOASTS ──
+const autoMsgs=[
+  {i:'❤️',t:'@sofia_lee le dio like'},
+  {i:'💬',t:'Nuevo comentario en Cap. 2'},
+  {i:'📖',t:'@mia.reads comenzó a leer'},
+  {i:'⭐',t:'Nueva reseña 5 estrellas'},
+];
+let ai=0;
+function autoToast(){
+  const m=autoMsgs[ai++%autoMsgs.length];
+  const el=document.createElement('div');el.className='toast';
+  el.innerHTML=`<span style="font-size:16px">${m.i}</span><span>${m.t}</span>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>el.remove(),5000);
+  setTimeout(autoToast,5500+Math.random()*3000);
+}
+setTimeout(autoToast,2500);
+
+// ── INIT ──
+renderChapters();liveUpdate();
+</script>
+</body>
+</html>
